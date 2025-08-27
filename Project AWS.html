@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive AWS Architecture Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f7f4;
+      color: #3f3c3a;
+    }
+    .highlight {
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+      transform: scale(1.05);
+      transition: all 0.25s ease-in-out;
+    }
+    .arch-component {
+      transition: all 0.25s ease-in-out;
+      cursor: pointer;
+    }
+    .arrow-line {
+      height: 2px;
+      background-color: #9ca3af;
+      margin: 0.5rem auto;
+      width: 40px;
+    }
+    .arrow-down {
+      width: 2px;
+      background-color: #9ca3af;
+      margin: 0.5rem auto;
+      height: 30px;
+    }
+    .availability-zone {
+      border: 2px dashed #d1d5db;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+    
+    <header class="text-center mb-10">
+      <h1 class="text-3xl md:text-4xl font-bold text-stone-800">Scalable Web Application on AWS</h1>
+      <p class="mt-2 text-lg text-stone-600 max-w-3xl mx-auto">An interactive exploration of a high-availability architecture using ALB and Auto Scaling.</p>
+    </header>
+
+    <main>
+      <!-- Architecture -->
+      <section id="architecture" class="mb-12">
+        <h2 class="text-2xl font-semibold text-stone-700 mb-4 text-center">Interactive Solution Architecture</h2>
+        <p class="text-stone-600 leading-relaxed max-w-4xl mx-auto text-center mb-8">
+          Click on any component in the diagram to learn more about its specific role and configuration in the system.
+        </p>
+
+        <div class="flex flex-col lg:flex-row gap-8 overflow-x-auto">
+          <!-- Diagram -->
+          <div class="lg:w-3/5 w-full min-w-[400px]">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm h-full border-2 border-stone-200">
+
+              <!-- Internet -> ALB -->
+              <div class="flex items-center justify-center gap-4">
+                <div class="text-center">
+                  <div class="text-4xl">🌐</div>
+                  <div class="font-semibold mt-1">Internet</div>
+                </div>
+                <div class="arrow-line"></div>
+                <div id="diagram-alb" class="arch-component text-center border-2 border-stone-300 bg-stone-50 rounded-lg p-4 w-48">
+                  <div class="text-2xl">🚦</div>
+                  <div class="font-semibold mt-1">Application Load Balancer</div>
+                </div>
+              </div>
+
+              <!-- Down Arrow -->
+              <div class="arrow-down"></div>
+
+              <!-- VPC -->
+              <div class="border-2 border-stone-300 bg-stone-50 rounded-lg p-4 text-center font-semibold">
+                VPC (Virtual Private Cloud)
+
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <!-- AZ 1 -->
+                  <div class="availability-zone">
+                    <p class="font-semibold text-sm text-stone-500 mb-2">Availability Zone 1</p>
+                    <div id="diagram-asg" class="arch-component border-2 border-stone-300 bg-white rounded-lg p-4">
+                      <div class="text-xl">🔄</div>
+                      <div class="font-semibold mt-1">Auto Scaling Group</div>
+                      <div class="mt-3 flex justify-center gap-2">
+                        <div id="diagram-ec2" class="arch-component border-2 border-stone-300 bg-stone-50 rounded p-2 flex-1">
+                          <div class="text-lg">💻</div>
+                          <div class="text-sm font-medium">EC2</div>
+                        </div>
+                        <div class="arch-component border-2 border-stone-300 bg-stone-50 rounded p-2 flex-1">
+                          <div class="text-lg">💻</div>
+                          <div class="text-sm font-medium">EC2</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- AZ 2 -->
+                  <div class="availability-zone">
+                    <p class="font-semibold text-sm text-stone-500 mb-2">Availability Zone 2</p>
+                    <div class="border-2 border-stone-300 bg-white rounded-lg p-4">
+                      <div class="text-xl">🔄</div>
+                      <div class="font-semibold mt-1">Auto Scaling Group</div>
+                      <div class="mt-3 flex justify-center gap-2">
+                        <div class="arch-component border-2 border-stone-300 bg-stone-50 rounded p-2 flex-1">
+                          <div class="text-lg">💻</div>
+                          <div class="text-sm font-medium">EC2</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Down Arrow -->
+                <div class="arrow-down"></div>
+
+                <!-- RDS -->
+                <div id="diagram-rds" class="arch-component text-center border-2 border-stone-300 bg-stone-50 rounded-lg p-4 max-w-xs mx-auto">
+                  <div class="text-2xl">🗃️</div>
+                  <div class="font-semibold mt-1">Amazon RDS (Multi-AZ)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Details Panel -->
+          <div class="lg:w-2/5 w-full">
+            <div id="details-panel" class="bg-white p-6 rounded-xl shadow-sm sticky top-8 h-[70vh] overflow-y-auto">
+              <h3 id="details-title" class="text-xl font-semibold text-stone-700 mb-3">Component Details</h3>
+              <div id="details-content" class="text-stone-600 leading-relaxed">
+                Click on a component in the diagram to see its description here.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center mt-12 py-6 border-t border-stone-200">
+      <p class="text-sm text-stone-500">Interactive Architecture Explorer | Built with Tailwind CSS & Vanilla JS</p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const componentData = {
+        alb: {
+          title: 'Application Load Balancer (ALB)',
+          content: `<p>Public traffic first hits the <b>Application Load Balancer</b>. It distributes requests across multiple EC2 instances in different Availability Zones. Deployed in public subnets for high availability.</p>`
+        },
+        asg: {
+          title: 'Auto Scaling Group (ASG)',
+          content: `<p>The <b>ASG</b> maintains the right number of EC2 instances. It uses launch templates for configurations and applies scaling policies based on demand (e.g. CPU load).</p>`
+        },
+        ec2: {
+          title: 'EC2 Instances',
+          content: `<p>EC2 instances host the web app. They are inside private subnets, accessible only through the ALB. Security Groups control traffic securely.</p>`
+        },
+        rds: {
+          title: 'Amazon RDS',
+          content: `<p>The <b>RDS Multi-AZ</b> database ensures durability and availability with synchronous replication to a standby in another Availability Zone.</p>`
+        }
+      };
+
+      const detailsTitle = document.getElementById('details-title');
+      const detailsContent = document.getElementById('details-content');
+      const components = document.querySelectorAll('.arch-component');
+
+      const updateDetails = (key) => {
+        if (componentData[key]) {
+          detailsTitle.textContent = componentData[key].title;
+          detailsContent.innerHTML = componentData[key].content;
+        }
+      };
+
+      components.forEach(component => {
+        component.addEventListener('click', () => {
+          const componentId = component.id.replace('diagram-', '');
+          components.forEach(c => c.classList.remove('highlight'));
+          component.classList.add('highlight');
+          updateDetails(componentId);
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
